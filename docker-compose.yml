@@ -1,0 +1,30 @@
+# Сайт, API с ботом и MongoDB.
+# Секреты лежат только на сервере в server/.env и в Git не попадают:
+# BOT_TOKEN, ADMIN_IDS, CORS_ORIGIN=https://ваш-домен
+# MONGO_URL здесь перекрывается адресом контейнера базы.
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+
+  api:
+    build: ./server
+    restart: unless-stopped
+    env_file: ./server/.env
+    environment:
+      MONGO_URL: mongodb://mongo:27017/komfort_transfer
+      PORT: 3000
+      TRUST_PROXY: "true"
+    depends_on:
+      mongo:
+        condition: service_started
+
+  web:
+    build: .
+    restart: unless-stopped
+    ports: ["80:80"]
+    depends_on: [api]
+
+volumes:
+  mongo-data:
