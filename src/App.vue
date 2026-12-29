@@ -9,8 +9,9 @@ loadRates()
 
 <template>
   <v-app>
+    <a class="skip" href="#content">Перейти к содержимому</a>
     <AppHeader />
-    <main>
+    <main id="content">
       <RouterView v-slot="{ Component, route }">
         <Transition name="page" mode="out-in">
           <component :is="Component" :key="route.path" />

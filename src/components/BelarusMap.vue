@@ -51,7 +51,7 @@ const label = {
 </script>
 
 <template>
-  <div class="map">
+  <figure class="map">
     <div class="modes" role="group" aria-label="Что выбирать на карте">
       <button type="button" :class="{ on: picking === 'from' }" :aria-pressed="picking === 'from'" @click="picking = 'from'">
         <small>Откуда</small><b>{{ from?.name }}</b>
@@ -75,12 +75,12 @@ const label = {
         <text :x="c.x + (c.id === 'msq' ? 18 : label[c.side].dx)" :y="c.y + label[c.side].dy" :text-anchor="label[c.side].anchor">{{ c.id === 'msq' ? 'Аэропорт' : c.name }}</text>
       </g>
     </svg>
-    <p class="muted hint">Нажмите на точку, чтобы выбрать пункт «{{ picking === 'from' ? 'Откуда' : 'Куда' }}».</p>
-  </div>
+    <figcaption class="muted hint">Нажмите на точку, чтобы выбрать пункт «{{ picking === 'from' ? 'Откуда' : 'Куда' }}».</figcaption>
+  </figure>
 </template>
 
 <style scoped>
-.map { min-width: 0; }
+.map { min-width: 0; margin: 0; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .modes button { display: grid; text-align: left; min-width: 0; font: inherit; color: inherit; cursor: pointer; padding: 8px 14px; border-radius: 16px; border: 2px solid transparent; background: var(--soft); transition: .25s; }
 .modes button.on { border-color: var(--accent); background: var(--card); }

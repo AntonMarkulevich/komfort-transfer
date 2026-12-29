@@ -25,9 +25,9 @@ function call() {
       <button class="burger" :class="{ open }" :aria-expanded="open" aria-label="Меню" @click="open = !open">
         <i></i><i></i><i></i>
       </button>
-      <nav :class="{ open }">
+      <nav :class="{ open }" aria-label="Основное меню">
         <RouterLink v-for="[to, label] in links" :key="to" :to="to">{{ label }}</RouterLink>
-        <button class="btn small call" @click="call">Заказать звонок</button>
+        <button class="btn small call" type="button" @click="call">Заказать звонок</button>
       </nav>
     </div>
   </header>

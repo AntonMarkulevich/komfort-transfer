@@ -3,6 +3,7 @@ import { computed, reactive, ref } from 'vue'
 import { callbackOpen } from '../composables/callback'
 import { sendRequest } from '../services/api'
 import DateField from '../components/DateField.vue'
+import Spinner from '../components/Spinner.vue'
 
 const services = [
   ['Трезвый водитель', 'Если вы не можете сесть за руль, водитель приедет и отвезёт вас вместе с вашим автомобилем.'],
@@ -77,12 +78,12 @@ async function submit() {
       <article v-for="([title, text], i) in services" :key="title" v-reveal="i * 100" class="card lift">
         <h2>{{ title }}</h2>
         <p class="muted">{{ text }}</p>
-        <button class="btn" @click="callbackOpen = true">Заказать</button>
+        <button class="btn" type="button" @click="callbackOpen = true">Заказать</button>
       </article>
       <article v-reveal="300" class="card lift">
         <h2>Экскурсии</h2>
         <p class="muted">Популярные маршруты по Беларуси или своя программа на день.</p>
-        <button class="btn" @click="openExcursions = !openExcursions">{{ openExcursions ? 'Скрыть' : 'Выбрать' }}</button>
+        <button class="btn" type="button" @click="openExcursions = !openExcursions">{{ openExcursions ? 'Скрыть' : 'Выбрать' }}</button>
       </article>
     </div>
 
@@ -108,7 +109,10 @@ async function submit() {
         <label>Имя<input v-model="form.name" autocomplete="name" /></label>
         <label>Телефон<input v-model="form.phone" type="tel" autocomplete="tel" placeholder="+375 29 123-45-67" /></label>
         <p v-if="error" class="error full" role="alert">{{ error }}</p>
-        <button class="btn" :disabled="state === 'sending'">{{ state === 'sending' ? 'Отправляем…' : 'Отправить заявку' }}</button>
+        <button class="btn" :disabled="state === 'sending'">
+          <Spinner v-if="state === 'sending'" size="sm" label="Отправляем заявку" />
+          {{ state === 'sending' ? 'Отправляем…' : 'Отправить заявку' }}
+        </button>
       </form>
     </section>
   </div>

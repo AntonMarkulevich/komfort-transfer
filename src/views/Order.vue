@@ -8,7 +8,8 @@ applyQuery(useRoute().query)
 
 <template>
   <div class="wrap section">
-    <h1>Онлайн-заказ</h1>
+    <h1>Онлайн-заказ трансфера</h1>
+    <p class="lead">Укажите маршрут, дату и класс автомобиля. Стоимость видна до отправки заявки.</p>
     <OrderForm />
   </div>
 </template>

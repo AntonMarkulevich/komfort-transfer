@@ -159,3 +159,22 @@ test('неверные данные отклоняются', async () => {
   assert.equal((await post('/callbacks', { name: '', phone: '1' })).status, 400)
   assert.equal((await post('/callbacks', { name: 'А', phone: '+375291234567' })).status, 201)
 })
+
+test('поиск адреса без ключей Яндекса недоступен', async () => {
+  const saved = {
+    common: process.env.YANDEX_API_KEY,
+    suggest: process.env.YANDEX_SUGGEST_KEY,
+    geocoder: process.env.YANDEX_GEOCODER_KEY,
+  }
+  delete process.env.YANDEX_API_KEY
+  delete process.env.YANDEX_SUGGEST_KEY
+  delete process.env.YANDEX_GEOCODER_KEY
+  try {
+    const res = await fetch(`${url}/places/suggest?q=Немига`)
+    assert.equal(res.status, 503)
+  } finally {
+    if (saved.common != null) process.env.YANDEX_API_KEY = saved.common
+    if (saved.suggest != null) process.env.YANDEX_SUGGEST_KEY = saved.suggest
+    if (saved.geocoder != null) process.env.YANDEX_GEOCODER_KEY = saved.geocoder
+  }
+})

@@ -1,10 +1,12 @@
 <script setup>
 import { distanceKm, placeById, tariffs } from '../data'
-import { loadRates, priceText, rateOf, trackQuotes } from '../composables/prices'
+import { loadRates, rateOf, ratesPending, trackQuotes } from '../composables/prices'
 import { callbackOpen } from '../composables/callback'
 import { form } from '../composables/trip'
 import BelarusMap from '../components/BelarusMap.vue'
 import AirportCard from '../components/AirportCard.vue'
+import PriceValue from '../components/PriceValue.vue'
+import Spinner from '../components/Spinner.vue'
 
 const popular = ['brest', 'grodno', 'gomel', 'mogilev', 'vitebsk', 'bobruisk', 'pinsk', 'orsha']
 trackQuotes(() => [
@@ -31,14 +33,14 @@ const steps = [
 
 <template>
   <div>
-    <section class="wrap hero">
+    <section class="wrap hero" aria-labelledby="hero-title">
       <div class="intro">
-        <h1>Из аэропорта и&nbsp;по всей стране <em>без суеты</em></h1>
-        <p class="lead">Выберите города прямо на карте. Встретим, поможем с багажом и довезём до двери.</p>
+        <h1 id="hero-title">Трансфер из аэропорта Минск и&nbsp;по Беларуси <em>без суеты</em></h1>
+        <p class="lead">Встретим после прилёта, отвезём к рейсу и довезём между городами. Выберите пункты на карте — цена появится сразу.</p>
         <Transition name="page" mode="out-in">
           <div :key="form.from + form.to" class="quote card">
             <span>{{ placeById(form.from)?.name }} → {{ placeById(form.to)?.name }}</span>
-            <b>≈ {{ priceText(form.from, form.to, form.tariff) }} BYN</b>
+            <b>≈ <PriceValue :from="form.from" :to="form.to" :tariff="form.tariff" suffix=" BYN" /></b>
             <small class="muted">{{ distanceKm(form.from, form.to) }} км</small>
           </div>
         </Transition>
@@ -57,7 +59,7 @@ const steps = [
         <p class="muted">Популярные маршруты. Нажмите, и мы перенесём их в форму.</p>
         <div class="chips">
           <RouterLink v-for="id in popular" :key="id" :to="{ path: '/order', query: { from: 'minsk', to: id } }">
-            Минск → {{ placeById(id).name }} <b>{{ priceText('minsk', id, 'economy') }} BYN</b>
+            Минск → {{ placeById(id).name }} <b><PriceValue from="minsk" :to="id" tariff="economy" suffix=" BYN" /></b>
           </RouterLink>
         </div>
       </article>
@@ -83,7 +85,9 @@ const steps = [
       <h2 v-reveal>Четыре класса поездки</h2>
       <div class="grid">
         <RouterLink v-for="(t, i) in tariffs" :key="t.id" v-reveal="i * 100" class="card lift" :to="{ path: '/order', query: { tariff: t.id } }">
-          <h3>{{ t.name }}</h3><p class="muted">{{ t.car }}</p><b>{{ rateOf(t.id)?.perKm ?? '…' }} BYN/км</b>
+          <h3>{{ t.name }}</h3><p class="muted">{{ t.car }}</p>
+          <b v-if="ratesPending()"><Spinner size="sm" label="Загружаем тариф" /></b>
+          <b v-else>{{ rateOf(t.id)?.perKm ?? '—' }} BYN/км</b>
         </RouterLink>
       </div>
     </section>
@@ -91,7 +95,7 @@ const steps = [
     <section class="wrap section">
       <div v-reveal class="cta">
         <div><h2>Не хотите заполнять форму?</h2><p>Оставьте номер, и мы оформим заказ по телефону.</p></div>
-        <button class="btn" @click="callbackOpen = true">Заказать звонок</button>
+        <button class="btn" type="button" @click="callbackOpen = true">Заказать звонок</button>
       </div>
     </section>
   </div>

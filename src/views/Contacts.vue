@@ -2,8 +2,14 @@
 import { ref } from 'vue'
 import { company } from '../data'
 import { callbackOpen } from '../composables/callback'
+import { phoneHref } from '../seo'
 
-const items = [['Телефон', company.phone], ['Электронная почта', company.email], ['Офис', company.address], ['Приём заявок', 'Круглосуточно']]
+const items = [
+  ['Телефон', company.phone, phoneHref()],
+  ['Электронная почта', company.email, `mailto:${company.email}`],
+  ['Офис', company.address, ''],
+  ['Приём заявок', 'Круглосуточно', ''],
+]
 const copied = ref('')
 async function copy(value) {
   try {
@@ -18,16 +24,19 @@ async function copy(value) {
   <div class="wrap section">
     <h1>Контакты</h1>
     <p class="lead">Звоните, пишите или оставьте номер, и мы свяжемся с вами.</p>
-    <div class="grid">
-      <article v-for="[label, value] in items" :key="label" class="card lift">
-        <p class="muted">{{ label }}</p><h3>{{ value }}</h3>
-        <button v-if="label !== 'Приём заявок'" class="btn ghost small" @click="copy(value)">{{ copied === value ? 'Скопировано' : 'Копировать' }}</button>
+    <address class="grid">
+      <article v-for="[label, value, href] in items" :key="label" class="card lift">
+        <p class="muted">{{ label }}</p>
+        <h2><a v-if="href" :href="href">{{ value }}</a><template v-else>{{ value }}</template></h2>
+        <button v-if="label !== 'Приём заявок'" class="btn ghost small" type="button" @click="copy(value)">{{ copied === value ? 'Скопировано' : 'Копировать' }}</button>
       </article>
-    </div>
-    <p class="section"><button class="btn" @click="callbackOpen = true">Заказать звонок</button></p>
+    </address>
+    <p class="section"><button class="btn" type="button" @click="callbackOpen = true">Заказать звонок</button></p>
   </div>
 </template>
 
 <style scoped>
-h3 { overflow-wrap: anywhere; }
+address { font-style: normal; }
+h2 { font-size: 22px; overflow-wrap: anywhere; }
+h2 a { color: inherit; }
 </style>

@@ -21,6 +21,28 @@ export async function fetchPrices() {
   return data
 }
 
+export async function fetchPlaceSuggest(query) {
+  const params = new URLSearchParams({ q: query })
+  const res = await fetch(`${API}/api/places/suggest?${params}`)
+  const data = await readJson(res)
+  if (!res.ok || !Array.isArray(data.items)) {
+    throw new Error(data?.message || 'Не удалось получить подсказки адреса')
+  }
+  return data.items
+}
+
+export async function resolvePlace({ uri, text }) {
+  const params = new URLSearchParams()
+  if (uri) params.set('uri', uri)
+  if (text) params.set('text', text)
+  const res = await fetch(`${API}/api/places/resolve?${params}`)
+  const data = await readJson(res)
+  if (!res.ok || !data.place?.id) {
+    throw new Error(data?.message || 'Не удалось определить выбранное место')
+  }
+  return data.place
+}
+
 export async function fetchQuote(from, to, tariff) {
   const query = new URLSearchParams({ from, to, tariff })
   const res = await fetch(`${API}/api/quote?${query}`)

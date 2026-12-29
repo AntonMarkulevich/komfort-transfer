@@ -1,6 +1,7 @@
 <script setup>
 import { form, picking } from '../composables/trip'
-import { priceText, trackQuotes } from '../composables/prices'
+import { trackQuotes } from '../composables/prices'
+import PriceValue from './PriceValue.vue'
 
 trackQuotes(() => [['msq', 'minsk', 'economy']])
 
@@ -20,7 +21,7 @@ function toAirport() {
   <article class="airport card">
     <span class="code">MSQ</span>
     <h3>Национальный аэропорт Минск</h3>
-    <p>Встретим с табличкой после прилёта или привезём к вылету. До центра Минска от {{ priceText('msq', 'minsk', 'economy') }} BYN.</p>
+    <p>Встретим с табличкой после прилёта или привезём к вылету. До центра Минска от <PriceValue from="msq" to="minsk" tariff="economy" suffix=" BYN" />.</p>
     <div class="row">
       <button type="button" class="btn" @click="fromAirport">Из аэропорта</button>
       <button type="button" class="btn ghost" @click="toAirport">В аэропорт</button>

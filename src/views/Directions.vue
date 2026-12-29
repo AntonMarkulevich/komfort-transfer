@@ -5,8 +5,9 @@ import AirportCard from '../components/AirportCard.vue'
 import OrderForm from '../components/OrderForm.vue'
 import { distanceKm, tariffs } from '../data'
 import { applyQuery, form } from '../composables/trip'
-import { priceText, trackQuotes } from '../composables/prices'
+import { trackQuotes } from '../composables/prices'
 import PlaceField from '../components/PlaceField.vue'
+import PriceValue from '../components/PriceValue.vue'
 
 applyQuery(useRoute().query)
 trackQuotes(() => tariffs.map((t) => [form.from, form.to, t.id]))
@@ -14,7 +15,7 @@ trackQuotes(() => tariffs.map((t) => [form.from, form.to, t.id]))
 
 <template>
   <div class="wrap section">
-    <h1>Направления</h1>
+    <h1>Направления трансфера по Беларуси</h1>
     <p class="lead">Начните вводить город, улицу или место — появятся подсказки. Точку можно выбрать и на карте.</p>
     <div class="card route">
       <PlaceField v-model="form.from" label="Откуда" input-id="dir-from" />
@@ -28,7 +29,7 @@ trackQuotes(() => tariffs.map((t) => [form.from, form.to, t.id]))
           <h3>{{ distanceKm(form.from, form.to) }} км по маршруту</h3>
           <label v-for="t in tariffs" :key="t.id" class="price">
             <span><input v-model="form.tariff" type="radio" name="dir-tariff" :value="t.id" /> {{ t.name }}</span>
-            <b>≈ {{ priceText(form.from, form.to, t.id) }} BYN</b>
+            <b>≈ <PriceValue :from="form.from" :to="form.to" :tariff="t.id" suffix=" BYN" /></b>
           </label>
         </div>
       </aside>

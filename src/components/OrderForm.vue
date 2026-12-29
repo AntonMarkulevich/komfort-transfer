@@ -2,8 +2,10 @@
 import { computed, reactive, ref } from 'vue'
 import { distanceKm, placeById, tariffs } from '../data'
 import { sendRequest } from '../services/api'
-import { priceText, quotePrice, trackQuotes } from '../composables/prices'
+import { quotePrice, trackQuotes } from '../composables/prices'
 import PlaceField from './PlaceField.vue'
+import PriceValue from './PriceValue.vue'
+import Spinner from './Spinner.vue'
 import DateField from './DateField.vue'
 import TimeField from './TimeField.vue'
 
@@ -113,8 +115,11 @@ function reset() {
           <h3>Ваша поездка</h3>
           <p>{{ placeById(form.from)?.name }}<br />↓<br />{{ placeById(form.to)?.name }}</p>
           <p class="muted">{{ distanceKm(form.from, form.to) }} км · {{ tariff.name }}</p>
-          <p class="total">≈ {{ priceText(form.from, form.to, form.tariff) }} BYN</p>
-          <button class="btn" :disabled="state === 'sending'">{{ state === 'sending' ? 'Отправляем…' : 'Оформить заказ' }}</button>
+          <p class="total">≈ <PriceValue :from="form.from" :to="form.to" :tariff="form.tariff" suffix=" BYN" /></p>
+          <button class="btn" :disabled="state === 'sending'">
+            <Spinner v-if="state === 'sending'" size="sm" label="Отправляем заказ" />
+            {{ state === 'sending' ? 'Отправляем…' : 'Оформить заказ' }}
+          </button>
           <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
           <p v-else-if="Object.keys(errors).length" class="error" role="alert">Проверьте отмеченные поля.</p>
         </aside>

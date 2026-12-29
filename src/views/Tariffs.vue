@@ -1,8 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { distanceKm, tariffs } from '../data'
-import { loadRates, priceText, rateOf, trackQuotes } from '../composables/prices'
+import { loadRates, rateOf, trackQuotes } from '../composables/prices'
 import PlaceField from '../components/PlaceField.vue'
+import PriceValue from '../components/PriceValue.vue'
 
 const from = ref('msq')
 const to = ref('minsk')
@@ -16,7 +17,7 @@ loadRates()
 
 <template>
   <div class="wrap section">
-    <h1>Тарифы</h1>
+    <h1>Тарифы на трансфер</h1>
     <p class="lead">Выберите маршрут, и цены в карточках пересчитаются. Точную стоимость подтверждает оператор.</p>
     <div class="card route">
       <PlaceField v-model="from" label="Откуда" input-id="t-from" />
@@ -28,9 +29,7 @@ loadRates()
         <span v-if="t.popular" class="badge">Чаще выбирают</span>
         <h2>{{ t.name }}</h2>
         <p class="muted car">{{ t.car }}</p>
-        <Transition name="price" mode="out-in">
-          <p :key="priceText(from, to, t.id)" class="price">{{ priceText(from, to, t.id) }} <small>BYN</small></p>
-        </Transition>
+        <p class="price"><PriceValue :from="from" :to="to" :tariff="t.id" /> <small>BYN</small></p>
         <p v-if="airport && rateOf(t.id)" class="muted">Фиксированная цена аэропорт ↔ Минск</p>
         <p v-else-if="rateOf(t.id)" class="muted">{{ km || '—' }} км × {{ rateOf(t.id).perKm }} BYN/км</p>
         <p>Пассажиров: до <b>{{ t.seats }}</b> · Багаж: до <b>{{ t.bags }}</b></p>

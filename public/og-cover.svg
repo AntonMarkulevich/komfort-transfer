@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#eef1f8"/>
+  <rect x="48" y="48" width="1104" height="534" rx="40" fill="#ffffff"/>
+  <g transform="translate(96 150) scale(4.2)">
+    <rect width="48" height="48" rx="24" fill="#2b4bff"/>
+    <path d="M9 33C9 20 18 24 24 19s8-8 15-8" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 7"/>
+    <circle cx="10" cy="35" r="4.5" fill="#ff6a3d"/>
+    <path d="M41 9l-12 3 5 3 2 6z" fill="#ffffff"/>
+  </g>
+  <text x="340" y="250" font-family="Arial, sans-serif" font-size="64" font-weight="700" fill="#0c1230">Комфортный трансфер</text>
+  <text x="340" y="330" font-family="Arial, sans-serif" font-size="32" fill="#5a6182">Трансфер из аэропорта Минск</text>
+  <text x="340" y="378" font-family="Arial, sans-serif" font-size="32" fill="#5a6182">и поездки по Беларуси</text>
+  <text x="96" y="520" font-family="Arial, sans-serif" font-size="26" fill="#2b4bff">Цена известна заранее · заказ онлайн или по телефону</text>
+</svg>

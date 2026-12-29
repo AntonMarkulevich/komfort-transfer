@@ -4,6 +4,7 @@ import { rateLimit } from 'express-rate-limit'
 import { Callback, Order, getTariffs } from './models.js'
 import { calcPrice, distanceKm, placeById } from './pricing.js'
 import { validateCallback, validateOrder } from './validate.js'
+import { resolvePlace, suggestPlaces, yandexConfigured } from './yandex.js'
 
 export function createApp({ notifyOrder, notifyCallback, corsOrigin, trustProxy = false }) {
   const app = express()
@@ -15,10 +16,34 @@ export function createApp({ notifyOrder, notifyCallback, corsOrigin, trustProxy 
     windowMs: 10 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false,
     message: { ok: false, message: 'Слишком много заявок, попробуйте позже' },
   })
+  const placesLimit = rateLimit({
+    windowMs: 60 * 1000, limit: 60, standardHeaders: true, legacyHeaders: false,
+    message: { ok: false, message: 'Слишком много запросов адреса, подождите немного' },
+  })
   // Заявка уже сохранена в базе: сбой Telegram не должен отменять ответ клиенту.
   const safely = (promise) => Promise.resolve(promise).catch((e) => console.error('Telegram:', e.message))
 
   app.get('/api/health', (req, res) => res.json({ ok: true }))
+
+  app.get('/api/places/suggest', placesLimit, async (req, res, next) => {
+    try {
+      if (!yandexConfigured()) return res.status(503).json({ ok: false, message: 'Поиск адресов Яндекса не настроен' })
+      const items = await suggestPlaces(req.query.q)
+      res.json({ ok: true, items })
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  app.get('/api/places/resolve', placesLimit, async (req, res, next) => {
+    try {
+      if (!yandexConfigured()) return res.status(503).json({ ok: false, message: 'Поиск адресов Яндекса не настроен' })
+      const place = await resolvePlace({ uri: req.query.uri, text: req.query.text })
+      res.json({ ok: true, place })
+    } catch (error) {
+      next(error)
+    }
+  })
 
   app.get('/api/prices', async (req, res) => {
     const tariffs = await getTariffs()

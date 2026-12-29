@@ -2,6 +2,7 @@
 import { nextTick, reactive, ref, watch } from 'vue'
 import { callbackOpen } from '../composables/callback'
 import { sendRequest } from '../services/api'
+import Spinner from './Spinner.vue'
 
 const form = reactive({ name: '', phone: '', time: 'Как можно скорее' })
 const error = ref('')
@@ -53,7 +54,10 @@ const close = () => (callbackOpen.value = false)
             </select>
           </label>
           <p v-if="error" class="error" role="alert">{{ error }}</p>
-          <button class="btn" :disabled="state === 'sending'">{{ state === 'sending' ? 'Отправляем…' : 'Жду звонка' }}</button>
+          <button class="btn" :disabled="state === 'sending'">
+            <Spinner v-if="state === 'sending'" size="sm" label="Отправляем заявку" />
+            {{ state === 'sending' ? 'Отправляем…' : 'Жду звонка' }}
+          </button>
         </form>
         <div v-else class="done">
           <p><b>{{ form.name }}, заявка принята.</b></p>
